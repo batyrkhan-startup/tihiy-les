@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тихий лес</title>
+<meta name="claude:search" content="Сайт арт-терапии с живописным зимним лесом и избушкой, фактура хвои, коры и бумаги: линия, проведённая по экрану, прорастает ветками. Гость отвечает на пять вопросов, снежный шар показывает погоду внутри, затем получает личное творческое задание с таймером и доской для рисования и оставляет заявку на индивидуальную встречу, группу или курс. Art therapy landing page, quiz, lead form.">
+<meta name="description" content="Пять вопросов — и у вас есть личное арт-терапевтическое задание на сегодня. Индивидуальные встречи, группы и лекции.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--snow:#f3eedd;--drift:#d3dcc0;--fir:#0d3a2b;--fir2:#17543f;--moss:#8dbb8c;--bark:#4b2814;--wood:#dc9648;--ink:#14291f;--head:Alegreya,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--snow);color:var(--ink);font:400 18px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,fieldset{margin:0;padding:0;border:0}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(32px,4vw,44px)}h3{font-size:26px}
+[hidden]{display:none!important}
+.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:56px;pointer-events:none;display:block}
+.band{position:relative;padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.in{max-width:1160px;margin:auto}
+.dark{background:var(--fir);color:var(--snow)}
+.brown{background:var(--bark);color:#f3ebe1}
+a{color:inherit}
+button,.btn{font:700 18px/1.2 "Alegreya Sans","Segoe UI",sans-serif;min-height:48px;padding:12px 22px;border-radius:26px;border:2px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;background:var(--wood);color:#22160d;transition:background .2s,transform .2s}
+button:hover,.btn:hover{background:#eeb068}button:active,.btn:active{transform:scale(.98)}
+.line{background:transparent;color:inherit;border-color:currentColor}.line:hover{background:#8fa89333}
+:focus-visible{outline:3px solid var(--wood);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.small{font-size:16px}
+
+/* первый экран */
+#hero{position:relative;height:92svh;min-height:600px;max-height:900px;overflow:hidden;background:#d3dcd2}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#f1e9cff5,#f1e9cfd0 32%,#f1e9cf00 58%)}
+.top{position:absolute;inset:0 0 auto;padding:20px max(5vw,18px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:16px}
+.top>*{pointer-events:auto}.brand{font:700 26px var(--head);text-decoration:none}
+.top nav{display:flex;gap:22px}.top nav a{padding:10px 0;font-weight:500;text-underline-offset:5px}
+.say{position:absolute;left:max(5vw,18px);top:20%;width:min(470px,88%);pointer-events:none;display:grid;gap:18px}
+.say .row{pointer-events:auto}
+.hint{position:absolute;right:max(5vw,18px);bottom:70px;display:flex;gap:12px;align-items:center;color:var(--ink);font-weight:500}
+.hint button{min-height:44px;padding:8px 16px;font-size:16px;background:var(--snow);color:var(--ink)}
+
+/* вопросы */
+.quiz{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+#globe{width:100%;max-width:400px;aspect-ratio:400/450;display:block;margin:auto;touch-action:pan-y;cursor:grab}
+.cap{text-align:center;color:#c9d5c8;margin-top:6px}
+#q{min-height:430px;display:flex;flex-direction:column;gap:20px}
+#q h2:focus,#tt:focus{outline:0}
+.dots{display:flex;gap:8px}.dots i{height:4px;flex:1;border-radius:2px;background:#2f6a53}.dots i.on{background:var(--wood)}
+.opts{display:grid;gap:10px}
+.opts button{justify-content:flex-start;text-align:left;font-weight:500;background:var(--fir2);color:var(--snow);border-radius:14px;padding:13px 18px}
+.opts button:hover{background:#21694f}.opts button[aria-pressed=true]{border-color:var(--wood)}
+input[type=range]{width:100%;height:44px;accent-color:var(--wood);cursor:pointer;margin:0}
+.ends{display:flex;justify-content:space-between;gap:12px}
+.big{font:700 34px/1.1 var(--head)}
+
+/* задание */
+.task{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:32px;align-items:start}
+.task ol{list-style:none;display:grid;gap:0}
+.task li{padding:16px 0;border-top:1px solid #1d2a2430;max-width:62ch}
+.lead{font-size:21px;max-width:58ch;margin-top:14px}
+.side{background:var(--fir);color:var(--snow);border-radius:22px;padding:26px;display:grid;gap:16px}
+#clock{font:700 68px/1 var(--head);font-variant-numeric:tabular-nums lining-nums}
+.bar{display:grid;grid-template-columns:4.2em 1fr 1.4em;gap:10px;align-items:center}
+.bar span{height:14px;border-radius:7px;background:var(--fir2);overflow:hidden}.bar b{display:block;height:100%;background:var(--moss);transition:width .4s}
+.bar+.bar b{background:var(--wood)}
+#boardbox{margin-top:36px}
+#board{display:block;width:100%;height:min(66svh,520px);border-radius:22px;touch-action:none;cursor:crosshair;background:#dfe5dc;margin:14px 0}
+#card img{width:100%;max-width:560px;border-radius:10px;display:block;margin-bottom:10px}
+
+/* форматы */
+.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:36px}
+.forms article{display:flex;flex-direction:column;gap:12px}.forms canvas{width:100%;height:190px;object-fit:contain;object-position:50% 100%}
+.forms p{flex:1}.forms button{align-self:start}
+
+/* заявка */
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+form{display:grid;gap:18px;margin-top:24px}
+label{display:grid;gap:6px;font-weight:700}
+input[type=text],select{font:400 18px "Alegreya Sans","Segoe UI",sans-serif;width:100%;height:52px;border:2px solid #6d7f72;border-radius:12px;background:#fff;color:var(--ink);padding:0 14px}
+.check{display:flex;gap:12px;align-items:center;font-weight:500;min-height:44px}.check input{width:24px;height:24px;accent-color:var(--fir);flex:none}
+.letter{background:#fff;border-radius:4px 22px 22px 22px;padding:26px;white-space:pre-wrap;overflow-wrap:anywhere;align-self:start}
+.letter h3{white-space:normal;margin-bottom:14px}
+.note{color:#7a2f1c;font-weight:700}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);margin-top:30px}
+.faq h3{font-size:23px;margin-bottom:6px}
+.drift{background:var(--drift)}
+footer{padding-block:34px!important}footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:66ch}
+
+@media(max-width:820px){
+ .quiz,.task,.book{grid-template-columns:minmax(0,1fr)}
+ #globe{max-width:250px}.quiz>:last-child{order:-1}#q{min-height:400px}
+}
+@media(max-width:640px){
+ .veil{background:linear-gradient(180deg,#f1e9cff7,#f1e9cfdd 44%,#f1e9cf00 66%)}
+ .say{top:84px;gap:14px}.top nav a:not(:last-child){display:none}
+ .hint span{display:none}.forms,.faq{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="hero">
+  <canvas id="forest" role="img" aria-label="Зимний лес. Линия, проведённая по нему, прорастает ветками"></canvas>
+  <div class="veil"></div>
+  <div class="top"><a class="brand" href="#hero">Тихий лес</a><nav><a href="#test">Задание</a><a href="#formats">Форматы</a><a href="#book">Записаться</a></nav></div>
+  <div class="say">
+    <h1>Проведите линию, и она прорастёт</h1>
+    <p>Арт-терапия начинается так же: с одного движения, без умения рисовать. Ответьте на пять вопросов и получите задание под то, что с вами сейчас.</p>
+    <div class="row"><a class="btn" href="#test">Получить моё задание</a></div>
+  </div>
+  <div class="hint"><span>Рисуйте прямо по лесу</span><button id="wipe" type="button">Новый снег</button></div>
+</header>
+
+<main>
+<section class="band dark" id="test">
+  <div class="in quiz">
+    <div id="q"></div>
+    <div><canvas id="globe" role="img" aria-label="Снежный шар: чем больше шума внутри, тем сильнее метель"></canvas><p class="cap" id="cap">Шар можно потрясти</p></div>
+  </div>
+</section>
+
+<section class="band" id="task" hidden>
+  <div class="in">
+    <h2 id="tt" tabindex="-1"></h2><p class="lead" id="why"></p>
+    <div class="task">
+      <ol id="steps"></ol>
+      <div class="side">
+        <p id="clock" role="timer">15:00</p>
+        <div class="row"><button id="go" type="button">Начать</button><button id="reset" type="button" class="line">Сбросить</button></div>
+        <label for="after">Какая погода после задания?<input type="range" id="after" min="0" max="10" step="1"></label>
+        <div><div class="bar">До<span><b id="b1"></b></span><i id="n1"></i></div><div class="bar">После<span><b id="b2"></b></span><i id="n2"></i></div></div>
+        <p id="diff" aria-live="polite"></p>
+        <p id="rec"></p>
+        <a class="btn" href="#book" id="take">Записаться с этим результатом</a>
+      </div>
+    </div>
+    <div id="boardbox">
+      <h3>Доска для задания</h3>
+      <canvas id="board" role="img" aria-label="Доска для рисования"></canvas>
+      <div class="row"><button type="button" class="line" id="undo">Отменить линию</button><button type="button" class="line" id="clean">Очистить</button><button type="button" class="line" id="grow" aria-pressed="true">Ветки: растут</button><button type="button" id="mk">Сделать открытку</button></div>
+      <div id="card" hidden style="margin-top:20px"><img alt="Открытка с вашим рисунком"><p class="small">Чтобы сохранить, нажмите на открытку правой кнопкой или удерживайте её пальцем.</p></div>
+    </div>
+    <p style="margin-top:28px"><button type="button" class="line" id="again">Пройти заново</button></p>
+  </div>
+</section>
+
+<section class="band brown" id="formats">
+  <div class="in"><h2>Продолжить можно один&nbsp;на&nbsp;один, в кругу или на курсе</h2><div class="forms" id="forms"></div></div>
+</section>
+
+<section class="band" id="book">
+  <div class="in book">
+    <div>
+      <h2>Записаться на встречу</h2>
+      <form id="f">
+        <label for="name">Как к вам обращаться<input type="text" id="name" autocomplete="given-name" maxlength="60"></label>
+        <label for="fmt">Что вам ближе<select id="fmt"><option value="solo">Индивидуальная встреча</option><option value="group">Группа</option><option value="course">Курс или лекция</option><option value="unsure">Помогите выбрать</option></select></label>
+        <label for="when">Когда удобно<select id="when"><option>Будни, днём</option><option>Будни, вечером</option><option>Выходные</option><option>Договоримся</option></select></label>
+        <label class="check" for="share" id="sharebox" hidden><input type="checkbox" id="share">Приложить мои ответы и результат</label>
+        <p class="note" id="err" role="alert" hidden></p>
+        <div class="row" id="send"></div>
+      </form>
+    </div>
+    <div class="letter"><h3>Ваше сообщение</h3><div id="msg"></div></div>
+  </div>
+</section>
+
+<section class="band drift">
+  <div class="in"><h2>О чём обычно спрашивают</h2>
+  <div class="faq">
+    <div><h3>Я не умею рисовать</h3><p>И не нужно. Рисунок никто не оценивает. Важно, что происходит с вами, пока рука движется.</p></div>
+    <div><h3>Это заменяет врача?</h3><p>Нет. Задания на сайте не ставят диагноз и не лечат. С психиатром или лечащим врачом арт-терапию можно совмещать по согласованию.</p></div>
+    <div><h3>Кто увидит мои ответы?</h3><p>Никто, пока вы сами их не отправите. Они хранятся в этой вкладке браузера и исчезают, когда вы её закрываете.</p></div>
+    <div><h3>В группе надо всё рассказывать?</h3><p>Нет. Можно показать работу и промолчать. Сколько говорить, каждый решает за себя.</p></div>
+  </div></div>
+</section>
+</main>
+<footer class="band dark"><div class="in"><span class="brand">Тихий лес</span><p>Если вам сейчас небезопасно или есть мысли причинить себе вред, не ждите записи: позвоните 112 или обратитесь к близкому человеку рядом.</p></div></footer>
+
+<script>
+/* ===== НАСТРОЙКА: впишите свои контакты, и заявки пойдут вам =====
+   whatsapp: только цифры с кодом страны, например 7701XXXXXXX
+   telegram: имя без @                                              */
+const CONTACT={whatsapp:"77019513173",telegram:""};
+/* Метка источника: ссылка вида сайт#from-instagram добавит «Источник: instagram» в заявку */
+{
+const $=i=>document.getElementById(i),R=Math.random,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- рисование леса ---------- */
+const mix=(h,k)=>{const n=parseInt(h.slice(1),16),t=k>0?[255,240,200]:[2,22,20],a=Math.abs(k);return'rgb('+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(t[i]-v)*a))+')'};
+const noise=(()=>{const e=document.createElement('canvas');e.width=e.height=256;const x=e.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=R()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return e})();
+function grain(c,w,h,a){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=a;c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(0,0,w,h);c.restore()}
+/* ель: основа, тень, мазки хвои, комья снега */
+function fir(c,x,y,h,col,snow){
+  const w=h*.42,L=h*.05;
+  c.fillStyle='#5a3018';c.fillRect(x-h*.025,y-h*.12,h*.05,h*.13);c.fillStyle='#2c160b';c.fillRect(x+h*.005,y-h*.12,h*.02,h*.13);
+  c.lineCap='round';
+  for(let i=0;i<5;i++){
+    const t=y-h*.08-h*.17*i,s=w*(1-i*.18),top=t-h*(.34-i*.02),q=new Path2D();q.moveTo(x,top);
+    q.quadraticCurveTo(x+s*.22,t-h*.09,x+s*.55,t);q.quadraticCurveTo(x+s*.3,t-h*.012,x+s*.24,t+h*.02);q.quadraticCurveTo(x,t-h*.01,x-s*.24,t+h*.02);
+    q.quadraticCurveTo(x-s*.3,t-h*.012,x-s*.55,t);q.quadraticCurveTo(x-s*.22,t-h*.09,x,top);
+    c.fillStyle=mix(col,-.18);c.fill(q);
+    const n=Math.min(170,h*.62);
+    for(let j=0;j<n;j++){
+      const v=Math.sqrt(R()),u=R()*2-1,X=x+u*s*.5*v*v,Y=top+(t-top)*v,k=(u<0?.16:-.3)+(R()-.5)*.34;
+      c.strokeStyle=mix(col,k);c.lineWidth=Math.max(.6,h*.0065);c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+u*L*.7,Y+L*.2,X+u*L*1.1,Y+L*(.35+R()*.4));c.stroke();
+    }
+    if(snow)for(let j=0;j<Math.min(26,h*.1);j++){
+      const v=.25+R()*.75,u=-1+R()*1.25,X=x+u*s*.46*v*v,Y=top+(t-top)*v-h*.004;
+      c.fillStyle=j%3?snow:'#cfe0d6';c.beginPath();c.ellipse(X,Y,h*(.012+R()*.02),h*(.006+R()*.006),-u*.55*-1,0,7);c.fill();
+    }
+  }
+}
+function hill(c,w,h,y,amp,ph,col){
+  const f=x=>y+Math.sin(x/w*5+ph)*amp+Math.sin(x/w*11+ph*2)*amp*.3,q=new Path2D();q.moveTo(0,h);for(let x=0;x<=w+20;x+=20)q.lineTo(x,f(x));q.lineTo(w+20,h);
+  c.fillStyle=col;c.fill(q);c.save();c.clip(q);c.lineCap='round';
+  for(let i=0;i<w*.55;i++){const x=R()*w,d=R(),Y=f(x)+d*d*(h-y),l=14+R()*60;c.strokeStyle=R()<.5?mix(col,-.05-R()*.16):mix(col,.3+R()*.5);c.globalAlpha=.16+R()*.3;c.lineWidth=1+R()*4;c.beginPath();c.moveTo(x,Y);c.quadraticCurveTo(x+l/2,Y-3-R()*4,x+l,Y+R()*4);c.stroke()}
+  c.restore();
+}
+/* акварельные пятна */
+function wash(c,w,h,cols,n,a){
+  for(let i=0;i<n;i++){const x=R()*w,y=R()*h,q=(.08+R()*.2)*Math.max(w,h),g=c.createRadialGradient(x,y,q*.2,x,y,q),k=cols[i%cols.length];g.addColorStop(0,k+a);g.addColorStop(.8,k+a);g.addColorStop(.88,k+'30');g.addColorStop(1,k+'00');c.fillStyle=g;c.save();c.translate(0,y*.45);c.scale(1,.55);c.fillRect(0,-h,w,h*4);c.restore()}
+}
+function cabin(c,x,y,k){
+  c.save();c.translate(x,y);c.scale(k,k);
+  for(let i=0;i<9;i++){c.fillStyle='#fff6e2'+(38-i*3).toString(16).padStart(2,'0');c.beginPath();c.arc(34+Math.sin(i*.8)*9+i*3,-104-i*13,7+i*2.6,0,7);c.fill()}
+  c.fillStyle='#6b3a20';c.fillRect(27,-98,14,34);c.fillStyle='#fbf8ec';c.fillRect(25,-101,18,6);
+  for(let i=0;i<7;i++){c.fillStyle=['#8a4d27','#7a4020','#96582f'][i%3];c.fillRect(-52,-8-i*8,104,8);c.fillStyle='#33180b';c.fillRect(-52,-1.5-i*8,104,1.5)}
+  c.strokeStyle='#c07a4155';c.lineWidth=.8;for(let i=0;i<60;i++){const X=-50+R()*86,Y=-60+R()*58;c.beginPath();c.moveTo(X,Y);c.lineTo(X+6+R()*10,Y);c.stroke()}
+  c.fillStyle='#7a4020';c.beginPath();c.moveTo(-54,-56);c.lineTo(0,-98);c.lineTo(54,-56);c.fill();
+  c.fillStyle='#1d0f0730';c.fillRect(14,-56,38,56);
+  c.fillStyle='#fcf9ee';c.beginPath();c.moveTo(-68,-48);c.quadraticCurveTo(-38,-84,0,-110);c.quadraticCurveTo(40,-84,68,-48);c.quadraticCurveTo(60,-45,54,-52);c.quadraticCurveTo(28,-78,0,-95);c.quadraticCurveTo(-28,-78,-54,-52);c.quadraticCurveTo(-62,-44,-68,-48);c.fill();
+  const g=c.createRadialGradient(-20,-30,4,-20,-30,60);g.addColorStop(0,'#ffc65c90');g.addColorStop(1,'#ffc65c00');c.fillStyle=g;c.fillRect(-90,-90,140,120);
+  c.fillStyle='#ffcf6e';c.fillRect(-33,-42,26,24);c.strokeStyle='#33180b';c.lineWidth=2.5;c.strokeRect(-33,-42,26,24);c.beginPath();c.moveTo(-20,-42);c.lineTo(-20,-18);c.moveTo(-33,-30);c.lineTo(-7,-30);c.stroke();
+  c.fillStyle='#4a2411';c.fillRect(12,-40,20,40);c.fillStyle='#dc9648';c.beginPath();c.arc(28,-20,1.6,0,7);c.fill();
+  c.fillStyle='#fbf8ec';c.beginPath();c.ellipse(0,2,72,7,0,0,7);c.fill();c.restore();
+}
+function sky(c,w,h){
+  const g=c.createLinearGradient(0,0,0,h*.8);g.addColorStop(0,'#5f9a83');g.addColorStop(.5,'#b9cda4');g.addColorStop(1,'#f2d29a');c.fillStyle=g;c.fillRect(0,0,w,h);
+  wash(c,w,h*.6,['#3f8570','#e9d9a6','#79ad90','#f3c987'],34,'16');
+}
+function scene(c,w,h){
+  sky(c,w,h);
+  const sx=w*.8,sy=h*.24,sr=Math.min(w,h)*.085,g=c.createRadialGradient(sx,sy,sr*.6,sx,sy,sr*4);g.addColorStop(0,'#fff0c0c0');g.addColorStop(1,'#fff0c000');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='#fff3d0';c.beginPath();c.arc(sx,sy,sr,0,7);c.fill();c.save();c.clip();wash(c,w,h*.6,['#f0c987'],10,'20');c.restore();
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const mist=(y,q)=>{const m=c.createLinearGradient(0,y-q,0,y+q);m.addColorStop(0,'#f6e6bd00');m.addColorStop(.5,'#f6e6bd88');m.addColorStop(1,'#f6e6bd00');c.fillStyle=m;c.fillRect(0,y-q,w,q*2)};
+  hill(c,w,h,h*.58,h*.05,1,'#8cb59c');
+  for(let x=0;x<w;x+=20+r()*20)fir(c,x,h*.64+r()*12,h*(.1+r()*.12),'#7aa98f');
+  mist(h*.65,h*.07);hill(c,w,h,h*.69,h*.025,3,'#bfd2b6');
+  for(let x=-10;x<w;x+=40+r()*52)fir(c,x,h*.73+r()*14,h*(.17+r()*.14),'#2f7459','#f3f1df');
+  mist(h*.75,h*.05);hill(c,w,h,h*.78,h*.02,5,'#dde3cb');
+  cabin(c,w<640?w*.3:w*.565,h*.835,h*.00125);
+  const n=Math.max(3,Math.round(w/210));
+  for(let i=0;i<=n;i++){const x=w*(i/n)+(r()-.5)*50;if(x>w*.6&&x<w*.88||x>w*.46&&x<w*.66||w<640&&x>w*.1&&x<w*.5)continue;fir(c,x,h*.88+r()*h*.04,h*(.28+r()*.15),'#0f4a36','#fbf8ea')}
+  hill(c,w,h,h*.87,h*.018,2,'#f7f2e2');grain(c,w,h,.2);
+}
+
+/* Холст, на котором линия прорастает ветками */
+function garden(cv,paint,o={}){
+  const c=cv.getContext('2d'),bg=document.createElement('canvas'),ink=document.createElement('canvas');
+  const b=bg.getContext('2d'),k=ink.getContext('2d');
+  let moved=false,W=0,H=0,D=1,tips=[],flakes=[],shots=[],last=null,start=null,run=0,branch=true,drawing=false,visible=true;
+  const me={drawn:false};
+  function seg(x,y,X,Y,w,green){
+    k.lineCap='round';k.lineWidth=w;k.strokeStyle=green?'#1c6a4c':'#5a2f18';k.beginPath();k.moveTo(x,y);k.lineTo(X,Y);k.stroke();
+    if(!green&&w>2.5){const o=w*.26;k.lineCap='butt';k.lineWidth=w*.36;k.strokeStyle='#241007';k.beginPath();k.moveTo(x+o,y+o*.4);k.lineTo(X+o,Y+o*.4);k.stroke();k.lineWidth=Math.max(.7,w*.1);k.strokeStyle=R()<.6?'#a8683a':'#2e160a';const e=(R()-.8)*w*.5;k.beginPath();k.moveTo(x+e,y);k.lineTo(X+e,Y);k.stroke();k.lineCap='round'}
+    if(!green&&w>1.6&&Math.abs(X-x)>Math.abs(Y-y)*.35){k.lineWidth=w*(.32+R()*.3);k.strokeStyle='#f8f9f4';k.beginPath();k.moveTo(x,y-w*.42);k.lineTo(X,Y-w*.42);k.stroke()}
+  }
+  const sprout=(x,y,a,w,n,d)=>tips.push({x,y,a,w,n,d,m:n});
+  function step(){
+    const now=tips;tips=[];
+    for(const t of now){
+      const X=t.x+Math.cos(t.a)*4,Y=t.y+Math.sin(t.a)*4;
+      seg(t.x,t.y,X,Y,Math.max(.7,t.w*(.35+.65*t.n/t.m)));
+      t.x=X;t.y=Y;t.a+=(R()-.5)*.22;t.a+=Math.sin(-Math.PI/2-t.a)*.012;
+      if(t.d>0&&R()<.125&&t.n<t.m*.85)sprout(X,Y,t.a+(R()<.5?-1:1)*(.45+R()*.5),t.w*.62,Math.round(t.m*(.4+R()*.25)),t.d-1);
+      if(t.d<1&&R()<.3)for(const q of[-.8,.8])seg(X,Y,X+Math.cos(t.a+q)*7,Y+Math.sin(t.a+q)*7,1.1,true);
+      if(--t.n>0)tips.push(t);
+    }
+  }
+  const settle=()=>{let n=0;while(tips.length&&n++<600)step()};
+  const save=()=>{settle();const s=document.createElement('canvas');s.width=ink.width;s.height=ink.height;s.getContext('2d').drawImage(ink,0,0);shots.push(s);if(shots.length>12)shots.shift()};
+  function tree(x,y,h){sprout(x,y,-Math.PI/2,h*.036,Math.round(h/4),3)}
+  function size(){
+    const r=cv.getBoundingClientRect();if(!r.width||(Math.abs(r.width-W)<2&&Math.abs(r.height-H)<120))return;
+    const old=W&&me.drawn?ink.width&&(()=>{const s=document.createElement('canvas');s.width=ink.width;s.height=ink.height;s.getContext('2d').drawImage(ink,0,0);return s})():null;
+    W=r.width;H=r.height;D=Math.min(2,devicePixelRatio||1);
+    for(const e of[cv,bg,ink]){e.width=W*D;e.height=H*D;e.getContext('2d').setTransform(D,0,0,D,0,0)}
+    paint(b,W,H);tips=[];shots=[];
+    if(old)k.drawImage(old,0,0,W,H);else if(o.demo)tree(W*(W<640?.7:.75),H*.845,Math.min(H*(W<640?.25:.42),W*.6));
+    flakes=o.snow?Array.from({length:Math.min(170,W/7)},()=>({x:R()*W,y:R()*H,r:.8+R()*2.4,s:.3+R()*.8,p:R()*6})):[];
+    if(still)settle();draw(0);
+  }
+  function draw(t){
+    c.setTransform(D,0,0,D,0,0);c.drawImage(bg,0,0,W,H);c.drawImage(ink,0,0,W,H);
+    c.fillStyle='#fff';c.beginPath();
+    for(const f of flakes){if(!still){f.y+=f.s;f.x+=Math.sin(t/1400+f.p)*.35;if(f.y>H){f.y=-4;f.x=R()*W}}c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r,0,7)}
+    c.fill();
+  }
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;save();last=start=pos(e);run=0;moved=false;drawing=true;try{cv.setPointerCapture(e.pointerId)}catch{}});
+  cv.addEventListener('pointermove',e=>{
+    if(!drawing)return;
+    const p=pos(e),dx=p.x-last.x,dy=p.y-last.y,L=Math.hypot(dx,dy);if(L<3)return;
+    moved=me.drawn=true;seg(last.x,last.y,p.x,p.y,branch?7:5);run+=L;
+    if(branch){const a=Math.atan2(dy,dx),f=Math.cos(a)>=0?-1:1;while(run>26){run-=26;const q=run/L,sd=R()<.68?f:-f;sprout(p.x-dx*q,p.y-dy*q,a+sd*(.6+R()*.6),4,14+R()*18|0,2)}}
+    last=p;if(still){settle();draw(0)}
+  });
+  const up=e=>{if(!drawing)return;drawing=false;if(e.type==='pointerup'&&!moved){me.drawn=true;branch?tree(start.x,start.y,90+R()*70):seg(start.x,start.y,start.x+.1,start.y,6)}if(still){settle();draw(0)}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const ro=new ResizeObserver(size);ro.observe(cv);
+  const io=new IntersectionObserver(x=>visible=x[0].isIntersecting);io.observe(cv);
+  me.frame=t=>{if(!visible||!W)return;if(tips.length)step();draw(t)};
+  me.clear=()=>{save();tips=[];k.clearRect(0,0,W,H);me.drawn=false;draw(0)};
+  me.undo=()=>{const s=shots.pop();if(!s)return;tips=[];k.clearRect(0,0,W,H);k.drawImage(s,0,0,W,H);draw(0)};
+  me.toggle=()=>branch=!branch;
+  me.shot=()=>{settle();draw(0);return cv};
+  return me;
+}
+const forest=garden($('forest'),scene,{demo:true,snow:true});
+const board=garden($('board'),(c,w,h)=>{sky(c,w,h);c.fillStyle='#f6eed480';c.fillRect(0,0,w,h);hill(c,w,h,h*.88,h*.02,2,'#f9f5e6');grain(c,w,h,.2)});
+$('wipe').onclick=()=>forest.clear();$('undo').onclick=()=>board.undo();$('clean').onclick=()=>board.clear();
+$('grow').onclick=e=>{const on=board.toggle();e.target.textContent=on?'Ветки: растут':'Ветки: выключены';e.target.setAttribute('aria-pressed',on)};
+
+/* ---------- снежный шар ---------- */
+const globe=(()=>{
+  const cv=$('globe'),c=cv.getContext('2d'),W=400,H=450,cx=200,cy=192,r=172;
+  cv.width=W*2;cv.height=H*2;c.scale(2,2);
+  const fl=Array.from({length:230},()=>{const a=R()*6.3,q=Math.sqrt(R())*r*.92;return{x:cx+Math.cos(a)*q,y:cy+Math.sin(a)*q,vx:0,vy:0,r:1+R()*2.2}});
+  const glass=c.createRadialGradient(cx-40,cy-50,r*.4,cx,cy,r);glass.addColorStop(0,'#fff0');glass.addColorStop(.75,'#0b3a2c10');glass.addColorStop(1,'#0b3a2c88');
+  let storm=.3,shake=0,vis=true,px=null;
+  const back=document.createElement('canvas');back.width=W*2;back.height=H*2;const b=back.getContext('2d');b.scale(2,2);
+  const g=b.createLinearGradient(0,20,0,370);g.addColorStop(0,'#2f7a62');g.addColorStop(.6,'#a9c795');g.addColorStop(1,'#f4d597');
+  b.save();b.beginPath();b.arc(cx,cy,r,0,7);b.clip();b.fillStyle=g;b.fillRect(0,0,W,H);wash(b,W,330,['#1f6b54','#f0d79c','#6aa68a'],16,'1c');
+  hill(b,W,H,255,14,1,'#9fc0a0');[70,115,290,335].forEach((x,i)=>fir(b,x,278,80+i%2*22,'#3f8468','#f3f1df'));
+  hill(b,W,H,288,8,4,'#f7f2e2');cabin(b,275,300,.5);fir(b,205,312,205,'#0f4a36','#fbf8ea');fir(b,125,318,92,'#175a43','#fbf8ea');grain(b,W,H,.2);b.restore();
+  b.fillStyle='#5b3f2c';b.beginPath();b.moveTo(92,335);b.lineTo(308,335);b.quadraticCurveTo(322,390,340,424);b.quadraticCurveTo(200,446,60,424);b.quadraticCurveTo(78,390,92,335);
+  const base=new Path2D('M92 332Q200 352 308 332Q320 390 342 424Q200 446 58 424Q80 390 92 332Z');
+  const fr=document.createElement('canvas');fr.width=W*2;fr.height=H*2;const k=fr.getContext('2d');k.scale(2,2);k.clip(base);
+  const wg=k.createLinearGradient(60,0,340,0);wg.addColorStop(0,'#6e3a1b');wg.addColorStop(.3,'#a8622f');wg.addColorStop(1,'#3a1c0c');k.fillStyle=wg;k.fillRect(0,320,W,130);
+  for(let i=0;i<70;i++){const y=335+R()*100,q=R()*8;k.strokeStyle=R()<.6?'#2b130755':'#e0a06444';k.lineWidth=.6+R()*1.8;k.beginPath();k.moveTo(50,y);k.bezierCurveTo(140,y+12+q,240,y+12-q,350,y);k.stroke()}
+  for(const[X,Y]of[[130,398],[262,382]])for(let i=1;i<5;i++){k.strokeStyle='#2b130788';k.lineWidth=1.2;k.beginPath();k.ellipse(X,Y,i*4.5,i*2.2,.1,0,7);k.stroke()}
+  k.fillStyle='#e3a457';k.beginPath();k.moveTo(60,347);k.quadraticCurveTo(200,362,340,347);k.lineTo(340,356);k.quadraticCurveTo(200,371,60,356);k.fill();grain(k,W,H,.25);
+  const front=()=>c.drawImage(fr,0,0,W,H);
+  function draw(){
+    c.clearRect(0,0,W,H);c.drawImage(back,0,0,W,H);
+    c.fillStyle='#fff';c.beginPath();for(const f of fl){c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r,0,7)}c.fill();
+    c.fillStyle=glass;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.strokeStyle='#f3f1df';c.lineWidth=4;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+    c.strokeStyle='#ffffffb0';c.lineWidth=9;c.lineCap='round';c.beginPath();c.arc(cx,cy,r-22,3.5,4.3);c.stroke();c.beginPath();c.arc(cx,cy,r-22,4.42,4.5);c.stroke();
+    front();
+  }
+  cv.addEventListener('pointermove',e=>{if(px!==null)shake=Math.min(1.6,shake+Math.abs(e.clientX-px)/160);px=e.clientX});
+  cv.addEventListener('pointerleave',()=>px=null);cv.addEventListener('pointerdown',()=>shake=1.4);
+  const io=new IntersectionObserver(x=>vis=x[0].isIntersecting);io.observe(cv);draw();
+  return{set:v=>storm=v/10,frame(t){
+    if(!vis)return;shake*=.975;const e=Math.max(0,storm*1.05-.06)+shake;
+    for(const f of fl){
+      const dx=f.x-cx,dy=f.y-cy,w=e*.16;
+      f.vx+=-dy/r*w+(R()-.5)*e*.7;f.vy+=dx/r*w+(R()-.5)*e*.7+.028;
+      f.vx*=.95;f.vy*=.95;f.x+=f.vx;f.y+=f.vy;
+      const X=f.x-cx,Y=f.y-cy,q=Math.hypot(X,Y);if(q>r-7){f.x=cx+X/q*(r-7);f.y=cy+Y/q*(r-7);f.vx*=.3;f.vy*=.3}
+      const fl0=296+Math.sin(f.x/30)*4+f.r*5;if(f.y>fl0){f.y=fl0;f.vx*=.5;f.vy=-e*R()*3.2}
+    }
+    draw();
+  }};
+})();
+if(!still)requestAnimationFrame(function loop(t){forest.frame(t);board.frame(t);globe.frame(t);requestAnimationFrame(loop)});
+
+/* ---------- вопросы и задания ---------- */
+const Q=[
+ {k:'need',t:'С чем вы пришли сегодня?',o:{anx:'Тревожно, мысли не останавливаются',tired:'Нет сил, ничего не хочется',feel:'Не понимаю, что чувствую',anger:'Злюсь или держу всё в себе',fork:'Стою на распутье',block:'Хочу творить, но не начинается'}},
+ {k:'noise',t:'Какая сейчас погода внутри?'},
+ {k:'mat',t:'Что есть под рукой?',o:{pen:'Бумага и ручка',paint:'Краски, пастель или фломастеры',cut:'Старые журналы и клей',none:'Только этот экран'}},
+ {k:'min',t:'Сколько времени у вас есть?',o:{5:'5 минут',15:'15 минут',30:'Полчаса'}},
+ {k:'how',t:'Как вам было бы спокойнее заниматься?',o:{solo:'Один на один',group:'Рядом с другими людьми',unsure:'Пока не знаю'}}
+];
+const WX=['Полная тишина','Почти тихо','Редкий снег','Лёгкий снег','Снег идёт','Снегопад','Ветер поднимается','Метёт','Сильная метель','Буря','Ничего не видно'];
+const T={
+ anx:{t:'Дорожка для мыслей',w:'Когда мысли бегут по кругу, руке полезно дать медленное повторяющееся движение. Оно возвращает внимание в тело.',
+  pen:'Поставьте ручку в угол листа и ведите одну непрерывную линию. Не отрывайте руку и двигайтесь вдвое медленнее, чем хочется.',paint:'Возьмите один цвет и ведите полосу через весь лист. Следующую кладите рядом, пока лист не заполнится.',cut:'Рвите страницы на длинные полоски и клейте их рядом, одну за другой, как тропинку.',none:'Ведите пальцем или мышью одну медленную линию по доске ниже. Пусть ветки растут сами, не управляйте ими.',
+  a:'Каждый раз, когда приходит мысль, делайте на дорожке изгиб и идите дальше.',b:'Найдите самый спокойный участок пути. Продолжите рисунок так, будто дальше вся дорога такая.',q:'Где на этой дорожке вам хотелось бы остановиться?'},
+ tired:{t:'Место, где можно ничего не делать',w:'При усталости большое задание отнимает последнее. Здесь достаточно нескольких движений, и остановиться можно в любой момент.',
+  pen:'Нарисуйте небольшой круг. Это укрытие. Положите внутрь одну вещь, от которой становится чуть легче.',paint:'Выберите самый мягкий для глаз цвет и сделайте одно пятно. Ничего не исправляйте.',cut:'Найдите в журнале одну картинку, на которой отдыхает взгляд. Оторвите её и приклейте в центр.',none:'Коснитесь доски ниже там, где вам хочется тени. Вырастет дерево. Одного достаточно.',
+  a:'Добавьте вокруг то, что защищает это место: забор, снег, плед, тишину.',b:'Отметьте на краю листа, что сейчас забирает силы. Посмотрите, какое расстояние вы оставили до укрытия.',q:'Что из этого укрытия можно взять в сегодняшний вечер?'},
+ feel:{t:'Карта внутренней погоды',w:'Чувство не обязательно сразу называть. Ему можно сначала дать форму, цвет и место.',
+  pen:'Обведите простой силуэт человека. Штрихами отметьте, где в теле плотно, где пусто, где тепло.',paint:'Нарисуйте силуэт и закрасьте его теми цветами, которые просятся. Не объясняйте себе выбор.',cut:'Выберите пять обрывков только по цвету и фактуре. Разложите их внутри силуэта.',none:'Нарисуйте на доске ниже силуэт. Там, где что-то ощущается, проведите ещё несколько линий.',
+  a:'Выберите самое заметное место и дайте ему погодное имя: туман, оттепель, гололёд.',b:'Рядом изобразите, какой погоды этому месту не хватает.',q:'Если бы эта погода могла сказать одну фразу, какую?'},
+ anger:{t:'Треск льда',w:'Злость несёт много движения. Когда у него есть безопасная поверхность, держать его внутри легче не приходится.',
+  pen:'Возьмите черновик и штрихуйте с нажимом, быстро, большими движениями. Лист может порваться, это нормально.',paint:'Стоя, наносите короткие сильные мазки. Работайте всей рукой, от плеча.',cut:'Рвите бумагу на куски, пока хочется рвать. Прислушайтесь к звуку.',none:'Чертите на доске ниже быстрые резкие линии. Выключите ветки, если они мешают.',
+  a:'Остановитесь и выдохните. Найдите среди следов фигуру или границу и обведите её.',b:'Соберите из получившегося новую работу: щит, дверь или знак «стоп».',q:'Какую границу защищала эта злость?'},
+ fork:{t:'Две тропы',w:'Решение часто обдумывают только словами. На рисунке видно то, что в списке плюсов и минусов не помещается.',
+  pen:'Из нижнего края листа проведите две тропы. Рисуйте каждую так, как она ощущается, а не так, как правильно.',paint:'Выберите по цвету для каждого варианта и ведите две тропы от нижнего края листа.',cut:'Подберите по три картинки на каждый вариант и выложите из них две тропы.',none:'Проведите на доске ниже две линии от нижнего края. Посмотрите, как по-разному они прорастут.',
+  a:'Поставьте на каждой тропе себя. Где вы: в начале, на полпути, на обочине?',b:'Нарисуйте третью тропу, которой не было в условиях.',q:'На какую тропу вы смотрели дольше?'},
+ block:{t:'Плохой рисунок нарочно',w:'Начать мешает ожидание, что получится хорошо. Уберём его: сегодня цель сделать плохо.',
+  pen:'Нарисуйте дерево неведущей рукой и с закрытыми глазами. Чем нелепее, тем лучше.',paint:'Смешайте цвета, которые вам не нравятся, и закрасьте ими треть листа.',cut:'Не глядя вырвите четыре куска и приклейте как упали.',none:'Закройте глаза и проведите на доске ниже пять линий. Потом посмотрите.',
+  a:'Найдите в этом одну деталь, которая вам всё-таки нравится. Повторите её трижды.',b:'Сделайте вторую работу, где эта деталь стала главной.',q:'Что вы разрешили себе здесь и не разрешаете обычно?'}
+};
+T.anger.w='В злости много движения. Дадим ему безопасную поверхность, чтобы не держать всё внутри.';
+const PREP={pen:'Положите перед собой лист и ручку. Уберите телефон экраном вниз.',paint:'Приготовьте лист, краски и салфетку. Застелите стол, чтобы не беречь его.',cut:'Положите рядом журналы, клей и чистый лист.',none:'Включите режим «Не беспокоить» и сядьте удобно.'};
+const F={solo:'индивидуальная встреча',group:'группа',course:'курс или лекция',unsure:'помогите выбрать формат'};
+let S={i:0,a:{noise:5},done:false,after:null,form:{}};
+const KEY='tihiy-les';
+const keep=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+function ask(focus){
+  const q=Q[S.i],v=S.a[q.k];
+  $('q').innerHTML=`<div class="dots" role="img" aria-label="Вопрос ${S.i+1} из ${Q.length}">${Q.map((_,i)=>`<i class="${i<=S.i?'on':''}"></i>`).join('')}</div><h2 tabindex="-1">${q.t}</h2>`+
+   (q.o?`<div class="opts">${Object.entries(q.o).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${v==k}">${t}</button>`).join('')}</div>`
+    :`<p class="big" id="wx">${WX[v]}</p><input type="range" id="noise" min="0" max="10" value="${v}" aria-label="Погода внутри, от 0 до 10"><div class="ends"><span>Тихо</span><span>Буря</span></div>`)+
+   `<div class="row">${S.i?'<button type="button" class="line" id="back">Назад</button>':''}${q.o?'':'<button type="button" id="next">Дальше</button>'}</div>`;
+  $('cap').textContent=q.o?'Шар можно потрясти':'Двигайте ползунок и следите за снегом';
+  if(focus){const h=$('q').querySelector('h2');h.focus({preventScroll:true});if(h.getBoundingClientRect().top<20)$('q').scrollIntoView()}
+}
+function next(){if(S.i<Q.length-1){S.i++;ask(true)}else{S.done=true;S.after=null;result(true)}keep()}
+$('q').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='back'){S.i--;ask(true);keep()}else if(b.id==='next')next();else{S.a[Q[S.i].k]=b.dataset.v;next()}
+});
+$('q').addEventListener('input',e=>{S.a.noise=+e.target.value;$('wx').textContent=WX[S.a.noise];globe.set(S.a.noise);keep()});
+
+let left=0,tick=null,endAt=0;
+const show=()=>$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+const stop=()=>{clearInterval(tick);tick=null;$('go').textContent='Начать'};
+$('go').onclick=()=>{
+  if(tick){stop();$('go').textContent='Продолжить';return}
+  if(!left)left=S.a.min*60;endAt=Date.now()+left*1000;$('go').textContent='Пауза';
+  tick=setInterval(()=>{left=Math.max(0,Math.round((endAt-Date.now())/1000));show();if(!left){stop();$('diff').textContent='Время вышло. Отметьте, какая погода теперь.'}},250);
+};
+$('reset').onclick=()=>{stop();left=S.a.min*60;show()};
+function weather(){
+  const b=S.a.noise,a=S.after??b;$('after').value=a;
+  $('b1').style.width=b*10+'%';$('b2').style.width=a*10+'%';$('n1').textContent=b;$('n2').textContent=S.after===null?'–':a;
+  if(S.after!==null)$('diff').textContent=a<b?'Стало тише. Запомните, что именно помогло.':a>b?'Стало громче. Так бывает, когда касаешься важного. Не оставайтесь с этим в одиночку.':'Погода не изменилась. Одно задание не обязано менять всё.';
+  else $('diff').textContent='';
+}
+$('after').oninput=e=>{S.after=+e.target.value;globe.set(S.after);weather();letter();keep()};
+const pick=()=>S.a.how==='unsure'?(S.a.noise>=7?'solo':'group'):S.a.how;
+function result(go){
+  const {need,noise,mat,min}=S.a,t=T[need],st=[];
+  if(noise>=8)st.push('Сначала найдите взглядом пять предметов вокруг и назовите их вслух. Почувствуйте, как стопы стоят на полу.');
+  st.push(PREP[mat],t[mat]);if(min>5)st.push(t.a);if(min>15)st.push(t.b);st.push('Отойдите на шаг и посмотрите. '+t.q);
+  $('task').hidden=false;$('tt').textContent=t.t;$('why').textContent=t.w;$('steps').innerHTML=st.map(s=>`<li>${s}</li>`).join('');
+  $('boardbox').hidden=mat!=='none';
+  const p=pick();$('rec').textContent=p==='solo'?'Для продолжения вам подойдёт индивидуальная встреча: темп и тему выбираете вы.':'Для продолжения вам подойдёт группа: можно быть рядом с другими и говорить столько, сколько хочется.';
+  stop();left=min*60;show();weather();$('sharebox').hidden=false;
+  if(go){$('fmt').value=S.form.fmt=p;$('tt').focus({preventScroll:true});$('task').scrollIntoView({behavior:still?'auto':'smooth'})}
+  letter();
+}
+$('again').onclick=()=>{S={i:0,a:{noise:5},done:false,after:null,form:S.form};stop();$('task').hidden=true;$('sharebox').hidden=true;$('share').checked=S.form.share=false;globe.set(5);ask(true);letter();keep();$('test').scrollIntoView()};
+$('mk').onclick=()=>{
+  const s=board.shot(),c=document.createElement('canvas'),x=c.getContext('2d');const h=Math.round(960*s.height/s.width);c.width=1080;c.height=h+280;
+  x.fillStyle='#f3eedd';x.fillRect(0,0,1080,h+280);
+  x.drawImage(s,60,60,960,h);
+  x.fillStyle='#0d3a2b';x.font='700 68px Alegreya,Georgia,serif';x.fillText(T[S.a.need].t,60,h+150,960);x.font='500 40px "Alegreya Sans",sans-serif';x.fillText('Тихий лес, арт-терапия',60,h+215);
+  $('card').hidden=false;$('card').querySelector('img').src=c.toDataURL('image/png');
+};
+
+/* ---------- форматы ---------- */
+$('forms').innerHTML=[
+ ['solo','Один на один','Работаем с вашей темой в вашем темпе. Подходит, если внутри громко или о важном трудно говорить при других.','Хочу встречу',[[150,165]]],
+ ['group','Группа','Каждый делает свою работу, потом те, кто хочет, показывают её кругу. Помогает почувствовать, что вы не одни.','Хочу в группу',[[62,105],[238,110],[106,132],[196,128],[150,155]]],
+ ['course','Курсы и лекции','Для тех, кто хочет понимать, как это устроено, и применять приёмы для себя, с детьми или в работе.','Хочу учиться',[[38,60],[92,95],[158,132],[238,168]]]
+].map(([k,t,p,b,s])=>`<article><canvas width="900" height="570" data-t="${s.join(';')}" aria-hidden="true"></canvas><h3>${t}</h3><p>${p}</p><button type="button" data-f="${k}">${b}</button></article>`).join('');
+document.querySelectorAll('#forms canvas').forEach(e=>{const c=e.getContext('2d');c.scale(3,3);for(const t of e.dataset.t.split(';')){const[x,h]=t.split(',').map(Number);fir(c,x,187,h,'#4f9470','#fbf3dc')}c.fillStyle='#f7f2e2';c.beginPath();c.moveTo(0,188);c.bezierCurveTo(60,182,90,177,150,180);c.bezierCurveTo(210,182,240,178,300,188);c.quadraticCurveTo(150,193,0,188);c.fill()});
+/* ---------- фактура фонов и кромки между разделами ---------- */
+function tile(col,kind){
+  const e=document.createElement('canvas'),N=360;e.width=e.height=N;const c=e.getContext('2d');c.fillStyle=col;c.fillRect(0,0,N,N);c.lineCap='round';
+  const n={fir:750,bark:95,paper:420}[kind];
+  for(let i=0;i<n;i++){
+    const x=R()*N,y=R()*N,a=R()*6.3,l=8+R()*20,m=1+(R()*4|0);
+    c.strokeStyle=mix(col,R()<.5?-.35:kind==='paper'?.5:.2);c.globalAlpha=kind==='paper'?.05+R()*.12:.12+R()*.26;c.lineWidth=kind==='bark'?.8+R()*4:.7+R()*1.4;
+    for(const dx of[-N,0,N])for(const dy of kind==='bark'?[0]:[-N,0,N]){c.beginPath();
+      if(kind==='bark'){for(let Y=0;Y<=N;Y+=12){const X=x+dx+Math.sin(Y/N*6.2832*m+a)*(2+l*.22);Y?c.lineTo(X,Y):c.moveTo(X,Y)}}
+      else{c.moveTo(x+dx,y+dy);c.quadraticCurveTo(x+dx+Math.cos(a)*l*.5+3,y+dy+Math.sin(a)*l*.5,x+dx+Math.cos(a)*l,y+dy+Math.sin(a)*l)}
+      c.stroke()}
+  }
+  c.globalAlpha=1;c.globalCompositeOperation='overlay';c.globalAlpha=.16;c.drawImage(noise,0,0,N,N);return'url('+e.toDataURL('image/png')+')';
+}
+const TX={fir:tile('#0d3a2b','fir'),bark:tile('#4b2814','bark'),paper:tile('#f3eedd','paper'),drift:tile('#d3dcc0','paper')};
+document.body.style.backgroundImage=TX.paper;
+document.querySelectorAll('.band,.side').forEach(e=>{
+  const k=e.matches('.dark,.side')?'fir':e.matches('.brown')?'bark':e.matches('.drift')?'drift':'paper';e.style.backgroundImage=TX[k];
+  if(e.matches('.side'))return;
+  let d='M0 56';
+  if(k==='fir')for(let x=0;x<4000;){const w=16+R()*20,h=16+R()*25,b=50;d+='L'+x+' '+b;for(let i=0;i<3;i++)d+='L'+(x+w*(.16+i*.13))+' '+(b-h*(i+1)/3)+'L'+(x+w*(.08+i*.15))+' '+(b-h*(i+1)/3+1);d+='L'+(x+w/2)+' '+(b-h-4);for(let i=2;i>=0;i--)d+='L'+(x+w*(.92-i*.15))+' '+(b-h*(i+1)/3+1)+'L'+(x+w*(.84-i*.13))+' '+(b-h*(i+1)/3);d+='L'+(x+w)+' '+b;x+=w*.9}
+  else for(let x=0;x<=4000;x+=k==='bark'?14:40)d+='L'+x+' '+(38+Math.sin(x/130+e.offsetTop)*10+(R()-.5)*(k==='bark'?9:3));
+  const m=document.createElement('div'),u="url(\"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="56"><path d="'+d+'L4000 56Z"/></svg>')+'")';
+  m.className='edge';m.style.background=TX[k]+' 0 100%';m.style.webkitMask=m.style.mask=u+' 50% 100%/4000px 56px no-repeat';e.prepend(m);
+});
+$('forms').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('fmt').value=b.dataset.f;read();$('book').scrollIntoView();$('name').focus({preventScroll:true})};
+
+/* ---------- заявка ---------- */
+let text='';
+const src=(location.hash.match(/^#from-([a-z0-9-]{1,30})$/i)||[])[1];
+const links=[['whatsapp','Отправить в WhatsApp',()=>'https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(text)],['telegram','Отправить в Telegram',()=>'https://t.me/'+CONTACT.telegram.replace('@','')+'?text='+encodeURIComponent(text)]].filter(l=>CONTACT[l[0]]);
+$('send').innerHTML=links.map(l=>`<a class="btn" data-l="${l[0]}" target="_blank" rel="noopener">${l[1]}</a>`).join('')+`<button type="button" id="copy" class="${links.length?'line':''}">Скопировать сообщение</button>`+(links.length?'':'<p class="small">Контакты для записи скоро появятся здесь.</p>');
+function letter(){
+  const n=$('name').value.trim(),L=[`Здравствуйте!${n?` Меня зовут ${n}.`:''}`,`Меня интересует: ${F[$('fmt').value]}.`,`Удобное время: ${$('when').value.toLowerCase()}.`];
+  if(S.done&&$('share').checked)L.push('',`Мой запрос: ${Q[0].o[S.a.need].toLowerCase()}.`,`Задание: «${T[S.a.need].t}».`,`Шум внутри: ${S.a.noise} из 10${S.after===null?'':`, после задания ${S.after}`}.`);
+  if(src)L.push('','Источник: '+src);
+  text=L.join('\n');$('msg').textContent=text;links.forEach(l=>$('send').querySelector(`[data-l=${l[0]}]`).href=l[2]());
+}
+function read(){S.form={name:$('name').value,fmt:$('fmt').value,when:$('when').value,share:$('share').checked};$('err').hidden=true;letter();keep()}
+$('f').addEventListener('input',read);$('f').addEventListener('submit',e=>e.preventDefault());
+$('send').addEventListener('click',async e=>{
+  const b=e.target.closest('.btn,button');if(!b)return;
+  if(!$('name').value.trim()){e.preventDefault();$('err').textContent='Напишите, как к вам обращаться.';$('err').hidden=false;$('name').focus();return}
+  if(b.id==='copy'){try{await navigator.clipboard.writeText(text);b.textContent='Скопировано'}catch{getSelection().selectAllChildren($('msg'));b.textContent='Выделено, скопируйте вручную'}setTimeout(()=>b.textContent='Скопировать сообщение',2500)}
+});
+
+function boot(d){
+  let s=d&&d.a?d:null;if(!s)try{s=JSON.parse(sessionStorage.getItem(KEY))}catch{}
+  if(s&&s.a)S=JSON.parse(JSON.stringify(s));
+  for(const k of['name','fmt','when'])if(S.form[k])$(k).value=S.form[k];$('share').checked=!!S.form.share;
+  globe.set(S.after??S.a.noise);ask();if(S.done)result();letter();
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot();
+}
+</script>
+</body>
+</html>
